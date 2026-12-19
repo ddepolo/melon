@@ -1,0 +1,5 @@
+* text=auto
+*.png binary
+*.ico binary
+# Librerías de terceros: se guardan tal cual vienen
+src/Melon/wwwroot/lib/** -text

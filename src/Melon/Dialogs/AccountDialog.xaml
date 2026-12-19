@@ -1,0 +1,133 @@
+<Window x:Class="Melon.Dialogs.AccountDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner" Title="Cuenta de Melon">
+    <Window.Resources>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource FgDim}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource FgDim}"/>
+            <Setter Property="Margin" Value="0,10,0,4"/>
+        </Style>
+        <Style x:Key="LinkButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <TextBlock x:Name="T" Text="{TemplateBinding Content}" Background="Transparent"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="T" Property="TextDecorations" Value="Underline"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="20" Width="430">
+
+        <!-- ============ Sin sesión: entrar o crear cuenta ============ -->
+        <StackPanel x:Name="LoginPanel">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <RadioButton x:Name="ModeLogin" Content="INICIAR SESIÓN" Style="{StaticResource PanelTab}" IsChecked="True"
+                             Checked="Mode_Changed" Margin="0,0,18,0" FontSize="12"/>
+                <RadioButton x:Name="ModeRegister" Content="CREAR CUENTA" Style="{StaticResource PanelTab}"
+                             Checked="Mode_Changed" FontSize="12"/>
+            </StackPanel>
+            <TextBlock x:Name="LoginIntro" Style="{StaticResource Hint}" FontSize="12" Margin="0,4,0,0"/>
+
+            <TextBlock Text="Mail" Style="{StaticResource Caption}"/>
+            <TextBox x:Name="EmailBox" AutomationProperties.Name="Mail"/>
+            <TextBlock Text="Contraseña" Style="{StaticResource Caption}"/>
+            <PasswordBox x:Name="PassBox" AutomationProperties.Name="Contraseña de la cuenta"/>
+            <StackPanel x:Name="RepeatRow" Visibility="Collapsed">
+                <TextBlock Text="Repetí la contraseña" Style="{StaticResource Caption}"/>
+                <PasswordBox x:Name="Pass2Box" AutomationProperties.Name="Repetir contraseña"/>
+                <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                           Text="Mínimo 10 caracteres. Si la olvidás, la podés cambiar desde un link por mail; tus datos se recuperan desde cualquier PC donde tengas la cuenta abierta."/>
+            </StackPanel>
+            <!-- Confirmación del mail al crear la cuenta -->
+            <StackPanel x:Name="CodeRow" Visibility="Collapsed">
+                <TextBlock Text="Código que te llegó al mail" Style="{StaticResource Caption}"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBox x:Name="CodeBox" Width="120" MaxLength="6" FontFamily="Cascadia Mono, Consolas" FontSize="16"
+                             AutomationProperties.Name="Código del mail"/>
+                    <Button Content="Mandarlo de nuevo" Style="{StaticResource LinkButton}" Click="ResendCode_Click"
+                            Margin="14,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock x:Name="CodeHint" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+            </StackPanel>
+
+            <Expander x:Name="ServerExpander" Header="Servidor" Margin="0,12,0,0" Foreground="{StaticResource FgDim}">
+                <StackPanel>
+                    <TextBox x:Name="ServerBox" Margin="0,6,0,0" FontFamily="Cascadia Mono, Consolas" AutomationProperties.Name="Servidor"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" Text="Dirección de tu servidor de sincronización (la carpeta donde está api.php, por ejemplo https://ejemplo.com/melon). Melon no trae ninguno: se instala el tuyo con la carpeta server/ del proyecto."/>
+                </StackPanel>
+            </Expander>
+
+            <Grid Margin="0,18,0,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <Button x:Name="ForgotButton" Content="Olvidé mi contraseña" Style="{StaticResource LinkButton}" Click="Forgot_Click" Margin="0,0,14,0"/>
+                    <Button Content="Registro" Style="{StaticResource LinkButton}" Click="Log_Click" ToolTip="Registro de sincronización de esta PC"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="SubmitButton" Content="Iniciar sesión" IsDefault="True" Style="{StaticResource PrimaryButton}"
+                            Click="Submit_Click" Margin="0,0,8,0"/>
+                    <Button Content="Cerrar" IsCancel="True"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+
+        <!-- ============ Con sesión ============ -->
+        <StackPanel x:Name="AccountPanel" Visibility="Collapsed">
+            <TextBlock Text="CUENTA" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource FgDim}"/>
+            <TextBlock x:Name="AccountEmail" FontSize="16" Margin="0,4,0,0"/>
+            <TextBlock x:Name="AccountServer" Style="{StaticResource Hint}" Margin="0,2,0,0"/>
+
+            <Border Background="{StaticResource Panel2}" CornerRadius="4" Padding="10,8" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock x:Name="AccountStatus"/>
+                    <TextBlock x:Name="AccountError" Foreground="IndianRed" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"/>
+                </StackPanel>
+            </Border>
+            <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0"
+                       Text="Se sincronizan las sesiones (con sus contraseñas guardadas), las carpetas y las claves de host conocidas. Todo viaja cifrado: el servidor no lo puede leer. Las preferencias de cada PC no se sincronizan."/>
+
+            <WrapPanel Margin="0,16,0,0">
+                <Button Content="Sincronizar ahora" Style="{StaticResource PrimaryButton}" Click="SyncNow_Click" Margin="0,0,8,8"/>
+                <Button Content="Cambiar contraseña…" Click="ChangePassword_Click" Margin="0,0,8,8"/>
+                <Button Content="Cerrar sesión" Click="Logout_Click" Margin="0,0,8,8"/>
+                <Button Content="Ver registro…" Click="Log_Click" Margin="0,0,8,8" AutomationProperties.Name="Ver registro"/>
+            </WrapPanel>
+            <Grid Margin="0,8,0,0">
+                <Button Content="Eliminar la cuenta…" Style="{StaticResource LinkButton}" Foreground="IndianRed"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" Click="DeleteAccount_Click"/>
+                <Button Content="Cerrar" IsCancel="True" HorizontalAlignment="Right"/>
+            </Grid>
+        </StackPanel>
+
+        <!-- ============ Cambiar contraseña ============ -->
+        <StackPanel x:Name="ChangePanel" Visibility="Collapsed">
+            <TextBlock Text="CAMBIAR CONTRASEÑA" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource FgDim}"/>
+            <TextBlock Text="Contraseña actual" Style="{StaticResource Caption}"/>
+            <PasswordBox x:Name="OldPassBox" AutomationProperties.Name="Contraseña actual"/>
+            <TextBlock Text="Contraseña nueva (mínimo 10 caracteres)" Style="{StaticResource Caption}"/>
+            <PasswordBox x:Name="NewPassBox" AutomationProperties.Name="Contraseña nueva"/>
+            <TextBlock Text="Repetí la nueva" Style="{StaticResource Caption}"/>
+            <PasswordBox x:Name="NewPass2Box" AutomationProperties.Name="Repetir contraseña nueva"/>
+            <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="Las otras PCs te van a pedir la contraseña nueva la próxima vez que sincronicen."/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button x:Name="ChangeButton" Content="Cambiar" Style="{StaticResource PrimaryButton}" Click="DoChange_Click" Margin="0,0,8,0"/>
+                <Button Content="Volver" Click="BackToAccount_Click"/>
+            </StackPanel>
+        </StackPanel>
+
+        <TextBlock x:Name="Message" TextWrapping="Wrap" Margin="0,14,0,0" Visibility="Collapsed"/>
+    </StackPanel>
+</Window>

@@ -1,0 +1,106 @@
+<Window x:Class="Melon.Dialogs.RdpSessionDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner" Title="Escritorio remoto">
+    <Grid Margin="18" Width="460">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- 0 nombre -->
+            <RowDefinition Height="Auto"/> <!-- 1 equipo/puerto -->
+            <RowDefinition Height="Auto"/> <!-- 2 usuario -->
+            <RowDefinition Height="Auto"/> <!-- 3 contraseña -->
+            <RowDefinition Height="Auto"/> <!-- 4 salto -->
+            <RowDefinition Height="Auto"/> <!-- 5 pantalla -->
+            <RowDefinition Height="Auto"/> <!-- 6 compartir -->
+            <RowDefinition Height="Auto"/> <!-- 7 sonido -->
+            <RowDefinition Height="Auto"/> <!-- 8 consola -->
+            <RowDefinition Height="Auto"/> <!-- 9 notas -->
+            <RowDefinition Height="Auto"/> <!-- 10 botones -->
+        </Grid.RowDefinitions>
+
+        <Label Content="Nombre" Grid.Row="0"/>
+        <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8"/>
+
+        <Label Content="Equipo" Grid.Row="1"/>
+        <Grid Grid.Row="1" Grid.Column="1" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="70"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="HostBox" TextChanged="HostBox_TextChanged" AutomationProperties.Name="Equipo"
+                     ToolTip="Nombre o IP del equipo Windows (o servidor con RDP)"/>
+            <Label Content="Puerto" Grid.Column="1" Padding="10,0"/>
+            <TextBox x:Name="PortBox" Grid.Column="2" Text="3389"/>
+        </Grid>
+
+        <Label Content="Usuario" Grid.Row="2"/>
+        <Grid Grid.Row="2" Grid.Column="1" Margin="0,0,0,8">
+            <TextBox x:Name="UserBox"/>
+            <TextBlock x:Name="UserHint" IsHitTestVisible="False" Margin="8,0,0,0" VerticalAlignment="Center"
+                       Foreground="{StaticResource FgDim}" Text="usuario o DOMINIO\usuario (si lo dejás vacío, se pide)"/>
+        </Grid>
+
+        <Label Content="Contraseña" Grid.Row="3" VerticalAlignment="Top"/>
+        <StackPanel Grid.Row="3" Grid.Column="1">
+            <PasswordBox x:Name="PasswordBox"/>
+            <CheckBox x:Name="SavePassword" Content="Guardar contraseña (cifrada)" Margin="0,6,0,0"/>
+            <TextBlock x:Name="SavedHint" Foreground="{StaticResource FgDim}" FontSize="11" Visibility="Collapsed"
+                       Text="Hay una contraseña guardada. Dejá el campo vacío para conservarla."/>
+        </StackPanel>
+
+        <Label Content="Saltar por" Grid.Row="4" Margin="0,14,0,0" VerticalAlignment="Top"/>
+        <StackPanel Grid.Row="4" Grid.Column="1" Margin="0,12,0,0">
+            <ComboBox x:Name="JumpCombo" AutomationProperties.Name="Saltar por" DisplayMemberPath="Label"/>
+            <TextBlock Foreground="{StaticResource FgDim}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"
+                       Text="Para llegar a un equipo de una red interna pasando por un servidor SSH. El escritorio viaja cifrado por el túnel."/>
+        </StackPanel>
+
+        <Label Content="Pantalla" Grid.Row="5" Margin="0,12,0,0"/>
+        <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Margin="0,12,0,0">
+            <ComboBox x:Name="DisplayCombo" Width="190" SelectionChanged="DisplayCombo_SelectionChanged" AutomationProperties.Name="Pantalla">
+                <ComboBoxItem Tag="Fit" Content="Ajustar a la pestaña"/>
+                <ComboBoxItem Tag="FullScreen" Content="Pantalla completa"/>
+                <ComboBoxItem Tag="Fixed" Content="Tamaño fijo"/>
+            </ComboBox>
+            <StackPanel x:Name="FixedPanel" Orientation="Horizontal" Margin="10,0,0,0" Visibility="Collapsed">
+                <TextBox x:Name="WidthBox" Width="56" AutomationProperties.Name="Ancho"/>
+                <TextBlock Text="×" Margin="6,0" VerticalAlignment="Center" Foreground="{StaticResource FgDim}"/>
+                <TextBox x:Name="HeightBox" Width="56" AutomationProperties.Name="Alto"/>
+            </StackPanel>
+        </StackPanel>
+
+        <Label Content="Compartir" Grid.Row="6" Margin="0,10,0,0" VerticalAlignment="Top"/>
+        <WrapPanel Grid.Row="6" Grid.Column="1" Margin="0,14,0,0">
+            <CheckBox x:Name="ClipboardCheck" Content="Portapapeles" Margin="0,0,16,4"/>
+            <CheckBox x:Name="DrivesCheck" Content="Discos de esta PC" Margin="0,0,16,4"
+                      ToolTip="Los discos de esta PC aparecen en el Explorador del equipo remoto"/>
+            <CheckBox x:Name="PrintersCheck" Content="Impresoras" Margin="0,0,0,4"/>
+        </WrapPanel>
+
+        <Label Content="Sonido" Grid.Row="7" Margin="0,8,0,0"/>
+        <ComboBox x:Name="AudioCombo" Grid.Row="7" Grid.Column="1" Width="190" HorizontalAlignment="Left" Margin="0,8,0,0"
+                  AutomationProperties.Name="Sonido">
+            <ComboBoxItem Tag="Local" Content="Escucharlo en esta PC"/>
+            <ComboBoxItem Tag="Remote" Content="En el equipo remoto"/>
+            <ComboBoxItem Tag="None" Content="Sin sonido"/>
+        </ComboBox>
+
+        <CheckBox x:Name="AdminCheck" Grid.Row="8" Grid.Column="1" Margin="0,10,0,0"
+                  Content="Sesión de administración (consola)"
+                  ToolTip="Como mstsc /admin: entra a la sesión de consola del servidor y no ocupa una licencia de Escritorio remoto"/>
+
+        <Label Content="Notas" Grid.Row="9" VerticalAlignment="Top" Margin="0,14,0,0"/>
+        <TextBox x:Name="NotesBox" Grid.Row="9" Grid.Column="1" Margin="0,12,0,0" Height="56"
+                 AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                 VerticalScrollBarVisibility="Auto"/>
+
+        <StackPanel Grid.Row="10" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Guardar" IsDefault="True" Style="{StaticResource PrimaryButton}" Click="Ok_Click" Margin="0,0,8,0"/>
+            <Button Content="Cancelar" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

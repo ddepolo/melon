@@ -1,0 +1,79 @@
+<Window x:Class="Melon.Dialogs.TunnelDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner" Title="Túnel">
+    <Grid Margin="18" Width="460">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" MinWidth="118"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- 0 sesión -->
+            <RowDefinition Height="Auto"/> <!-- 1 nombre -->
+            <RowDefinition Height="Auto"/> <!-- 2 tipo -->
+            <RowDefinition Height="Auto"/> <!-- 3 explicación -->
+            <RowDefinition Height="Auto"/> <!-- 4 puerto de escucha -->
+            <RowDefinition Height="Auto"/> <!-- 5 abrir a la red -->
+            <RowDefinition Height="Auto"/> <!-- 6 destino -->
+            <RowDefinition Height="Auto"/> <!-- 7 inicio -->
+            <RowDefinition Height="Auto"/> <!-- 8 resumen -->
+            <RowDefinition Height="Auto"/> <!-- 9 botones -->
+        </Grid.RowDefinitions>
+
+        <Label x:Name="SessionLabel" Content="Sesión" Grid.Row="0" Visibility="Collapsed"/>
+        <ComboBox x:Name="SessionCombo" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8" Visibility="Collapsed"
+                  DisplayMemberPath="Name" AutomationProperties.Name="Sesión"/>
+
+        <Label Content="Nombre" Grid.Row="1"/>
+        <Grid Grid.Row="1" Grid.Column="1" Margin="0,0,0,8">
+            <TextBox x:Name="NameBox" AutomationProperties.Name="Nombre"/>
+            <TextBlock x:Name="NameHint" IsHitTestVisible="False" Margin="8,0,0,0" VerticalAlignment="Center"
+                       Foreground="{StaticResource FgDim}" Text="Opcional, p. ej. MySQL de producción"/>
+        </Grid>
+
+        <Label Content="Tipo" Grid.Row="2"/>
+        <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,2,0,6">
+            <RadioButton x:Name="KindLocal" Content="Local (-L)" IsChecked="True" Checked="Changed" Margin="0,0,16,0"/>
+            <RadioButton x:Name="KindRemote" Content="Remoto (-R)" Checked="Changed" Margin="0,0,16,0"/>
+            <RadioButton x:Name="KindDynamic" Content="SOCKS (-D)" Checked="Changed"/>
+        </StackPanel>
+
+        <TextBlock x:Name="KindHelp" Grid.Row="3" Grid.Column="1" TextWrapping="Wrap" FontSize="12"
+                   Foreground="{StaticResource FgDim}" Margin="0,0,0,12"/>
+
+        <Label x:Name="BindLabel" Content="Puerto en esta PC" Grid.Row="4"/>
+        <TextBox x:Name="BindPortBox" Grid.Row="4" Grid.Column="1" Width="90" HorizontalAlignment="Left"
+                 TextChanged="Changed" AutomationProperties.Name="Puerto de escucha"/>
+
+        <CheckBox x:Name="OpenBind" Grid.Row="5" Grid.Column="1" Margin="0,6,0,8" Checked="Changed" Unchecked="Changed"/>
+
+        <Label x:Name="DestLabel" Content="Destino" Grid.Row="6"/>
+        <Grid x:Name="DestPanel" Grid.Row="6" Grid.Column="1" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="70"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="DestHostBox" Text="localhost" TextChanged="Changed" AutomationProperties.Name="Host de destino"/>
+            <Label Content="Puerto" Grid.Column="1" Padding="10,0"/>
+            <TextBox x:Name="DestPortBox" Grid.Column="2" TextChanged="Changed" AutomationProperties.Name="Puerto de destino"/>
+        </Grid>
+
+        <Label Content="Iniciar" Grid.Row="7"/>
+        <ComboBox x:Name="StartCombo" Grid.Row="7" Grid.Column="1" Margin="0,0,0,8" AutomationProperties.Name="Iniciar">
+            <ComboBoxItem Content="A mano (desde la ventana de túneles)" Tag="Manual" IsSelected="True"/>
+            <ComboBoxItem Content="Al conectar la sesión" Tag="WithSession"/>
+            <ComboBoxItem Content="Al abrir Melon" Tag="WithApp"/>
+        </ComboBox>
+
+        <Border Grid.Row="8" Grid.ColumnSpan="2" Background="{StaticResource Bg}" BorderBrush="{StaticResource Line}"
+                BorderThickness="1" Padding="10,8" Margin="0,6,0,0">
+            <TextBlock x:Name="SummaryText" TextWrapping="Wrap" AutomationProperties.Name="Resumen"/>
+        </Border>
+
+        <StackPanel Grid.Row="9" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Guardar" IsDefault="True" Style="{StaticResource PrimaryButton}" Click="Ok_Click" Margin="0,0,8,0"/>
+            <Button Content="Cancelar" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

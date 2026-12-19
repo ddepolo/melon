@@ -1,0 +1,112 @@
+<Window x:Class="Melon.Dialogs.TunnelsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner" Title="Túneles SSH"
+        SizeToContent="Manual" ResizeMode="CanResizeWithGrip" Width="820" Height="440" MinWidth="560" MinHeight="260">
+    <Window.Resources>
+        <Style x:Key="Dot" TargetType="Ellipse">
+            <Setter Property="Width" Value="9"/>
+            <Setter Property="Height" Value="9"/>
+            <Setter Property="Fill" Value="{StaticResource FgDim}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding State}" Value="Active">
+                    <Setter Property="Fill" Value="#7CC36E"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding State}" Value="Starting">
+                    <Setter Property="Fill" Value="#E5C07B"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding State}" Value="Error">
+                    <Setter Property="Fill" Value="#F14C4C"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="16">
+        <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource FgDim}" TextWrapping="Wrap" Margin="0,0,0,10"
+                   Text="Los túneles usan una conexión propia: siguen andando aunque cierres la terminal y con Melon en la bandeja. Se guardan en cada sesión (Editar sesión → Túneles) y se sincronizan con tu cuenta."/>
+
+        <Grid DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Nuevo túnel…" Click="New_Click" Margin="0,0,8,0"/>
+                <Button x:Name="EditButton" Content="Editar…" Click="Edit_Click" Margin="0,0,8,0"/>
+                <Button x:Name="CopyButton" Content="Copiar dirección" Click="Copy_Click" Margin="0,0,8,0"/>
+                <Button x:Name="DeleteButton" Content="Eliminar" Click="Delete_Click"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Detener todos" Click="StopAll_Click" Margin="0,0,8,0"/>
+                <Button Content="Cerrar" IsCancel="True" Click="Close_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Background="{StaticResource Bg}">
+            <Grid>
+                <ListView x:Name="List" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Foreground="{StaticResource Fg}"
+                          ItemContainerStyle="{StaticResource FileRow}" SelectionMode="Single"
+                          MouseDoubleClick="List_MouseDoubleClick" SelectionChanged="List_SelectionChanged"
+                          AutomationProperties.Name="Túneles">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Width="26">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Ellipse Style="{StaticResource Dot}" Margin="4,0,0,0"/>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Túnel" Width="232">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,3">
+                                            <TextBlock Text="{Binding Spec.DisplayName}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Spec.Detail}" FontSize="11" Foreground="{StaticResource FgDim}" TextTrimming="CharacterEllipsis">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Spec.Detail}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Tipo" Width="62" DisplayMemberBinding="{Binding Spec.KindText}"/>
+                            <GridViewColumn Header="Sesión" Width="140" DisplayMemberBinding="{Binding Session.Name}"/>
+                            <GridViewColumn Header="Estado" Width="190">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding StateText}" TextWrapping="Wrap" ToolTip="{Binding StateText}"/>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Width="96">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Button Content="Iniciar" Click="Start_Click" Padding="12,2" Style="{StaticResource PrimaryButton}">
+                                                <Button.Visibility>
+                                                    <Binding Path="CanStart" Converter="{StaticResource BoolToVis}"/>
+                                                </Button.Visibility>
+                                            </Button>
+                                            <Button Content="Detener" Click="Stop_Click" Padding="12,2">
+                                                <Button.Visibility>
+                                                    <Binding Path="IsRunning" Converter="{StaticResource BoolToVis}"/>
+                                                </Button.Visibility>
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+                <TextBlock x:Name="EmptyText" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                           Foreground="{StaticResource FgDim}" TextWrapping="Wrap" MaxWidth="420"
+                           Text="Todavía no hay túneles. Creá uno con «Nuevo túnel…» o desde Editar sesión → Túneles."/>
+            </Grid>
+        </Border>
+    </DockPanel>
+</Window>

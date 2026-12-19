@@ -1,0 +1,170 @@
+<UserControl x:Class="Melon.Files.FileBrowser"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:f="clr-namespace:Melon.Files"
+             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" FontSize="12">
+    <UserControl.Resources>
+        <Style x:Key="ArrowButton" TargetType="Button" BasedOn="{StaticResource FlatButton}">
+            <Setter Property="FontFamily" Value="{StaticResource Icons}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="5,8"/>
+            <Setter Property="Margin" Value="3,4"/>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <!-- Estado y transferencias (abajo, a todo el ancho) -->
+        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="6,4">
+            <StackPanel>
+                <ItemsControl x:Name="TransferList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type f:TransferItem}">
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                                    <ProgressBar Height="4" Margin="0,2" Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}"
+                                                 Foreground="{StaticResource Accent}" Background="{StaticResource Panel2}" BorderThickness="0"/>
+                                    <TextBlock Text="{Binding Detail}" Foreground="{StaticResource FgDim}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Style="{StaticResource ToolButton}" Content="&#xE711;" FontSize="9" VerticalAlignment="Top"
+                                        ToolTip="Cancelar" Click="CancelTransfer_Click" Tag="{Binding}"
+                                        Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="StatusText" Foreground="{StaticResource FgDim}" FontSize="11" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <Grid x:Name="Split">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LocalCol" Width="0"/>
+                <ColumnDefinition x:Name="MidCol" Width="0"/>
+                <ColumnDefinition Width="*" MinWidth="200"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Izquierda: archivos de esta PC (sólo en vista doble) -->
+            <f:LocalBrowser x:Name="Local" Grid.Column="0" Visibility="Collapsed"/>
+
+            <!-- Medio: divisor arrastrable + flechas para copiar -->
+            <Grid x:Name="Mid" Grid.Column="1" Visibility="Collapsed">
+                <GridSplitter HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"
+                              Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}" BorderThickness="1,0"/>
+                <StackPanel VerticalAlignment="Center">
+                    <Button Style="{StaticResource ArrowButton}" Content="&#xE72A;" Click="UploadSelected_Click"
+                            ToolTip="Subir la selección local a la carpeta remota" AutomationProperties.Name="Copiar al servidor"/>
+                    <Button Style="{StaticResource ArrowButton}" Content="&#xE72B;" Click="DownloadSelected_Click"
+                            ToolTip="Descargar la selección remota a la carpeta local" AutomationProperties.Name="Copiar a la PC"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Derecha: servidor -->
+            <DockPanel Grid.Column="2">
+                <StackPanel DockPanel.Dock="Top" Margin="4,4,4,2">
+                    <DockPanel>
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <Button Style="{StaticResource ToolButton}" Content="&#xE74A;" ToolTip="Subir un nivel (Retroceso)" AutomationProperties.Name="Subir nivel" Click="Up_Click"/>
+                            <Button Style="{StaticResource ToolButton}" Content="&#xE80F;" ToolTip="Carpeta personal" AutomationProperties.Name="Inicio" Click="Home_Click"/>
+                            <Button Style="{StaticResource ToolButton}" Content="&#xE72C;" ToolTip="Actualizar (F5)" AutomationProperties.Name="Actualizar" Click="Refresh_Click"/>
+                            <Button Style="{StaticResource ToolButton}" Content="&#xE8F4;" ToolTip="Nueva carpeta" AutomationProperties.Name="Nueva carpeta remota" Click="NewFolder_Click"/>
+                            <Button x:Name="UploadButton" Style="{StaticResource ToolButton}" Content="&#xE898;" ToolTip="Subir archivos…" AutomationProperties.Name="Subir archivos" Click="Upload_Click"/>
+                            <Button Style="{StaticResource ToolButton}" Content="&#xE896;" ToolTip="Descargar selección" AutomationProperties.Name="Descargar" Click="Download_Click"/>
+                            <ToggleButton x:Name="HiddenToggle" ToolTip="Mostrar archivos ocultos (.archivo)" AutomationProperties.Name="Ocultos"
+                                          Content="&#xE7B3;" Style="{StaticResource IconToggle}"
+                                          Checked="Hidden_Changed" Unchecked="Hidden_Changed"/>
+                            <ToggleButton x:Name="FollowToggle" AutomationProperties.Name="Seguir terminal" Content="&#xE895;" Style="{StaticResource IconToggle}"
+                                          Checked="Follow_Changed" Unchecked="Follow_Changed">
+                                <ToggleButton.ToolTip>
+                                    <TextBlock MaxWidth="320" TextWrapping="Wrap">Seguir la carpeta de la terminal: al hacer cd, el panel va a esa carpeta.
+Funciona si la shell la informa (bash de Debian/Ubuntu, o cualquier shell que envíe OSC 7).</TextBlock>
+                                </ToggleButton.ToolTip>
+                            </ToggleButton>
+                            <Border Width="1" Background="{StaticResource Line}" Margin="3,4"/>
+                            <ToggleButton x:Name="DualToggle" ToolTip="Vista doble: archivos de esta PC a la izquierda, del servidor a la derecha"
+                                          AutomationProperties.Name="Vista doble" Content="&#xE89F;" Style="{StaticResource IconToggle}"
+                                          Checked="Dual_Changed" Unchecked="Dual_Changed"/>
+                            <ToggleButton x:Name="ExpandToggle" ToolTip="Ocultar la terminal para ver sólo los archivos"
+                                          AutomationProperties.Name="Ocultar terminal" Content="&#xE740;" Style="{StaticResource IconToggle}"
+                                          Checked="Expand_Changed" Unchecked="Expand_Changed"/>
+                        </StackPanel>
+                        <TextBlock x:Name="RemoteTitle" Text="ARCHIVOS (SFTP)" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource FgDim}"
+                                   VerticalAlignment="Center" Margin="4,0,0,0" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                    <TextBox x:Name="PathBox" Margin="0,4,0,0" FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                             KeyDown="PathBox_KeyDown" AutomationProperties.Name="Ruta remota"/>
+                </StackPanel>
+
+                <Grid>
+                    <ListView x:Name="List" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Fg}"
+                              ItemContainerStyle="{StaticResource FileRow}" SelectionMode="Extended" AllowDrop="True"
+                              VirtualizingPanel.IsVirtualizing="True"
+                              MouseDoubleClick="List_MouseDoubleClick" KeyDown="List_KeyDown"
+                              ContextMenuOpening="List_ContextMenuOpening"
+                              DragOver="List_DragOver" Drop="List_Drop" AutomationProperties.Name="Archivos remotos">
+                        <ListView.ContextMenu>
+                            <ContextMenu/>
+                        </ListView.ContextMenu>
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Nombre" Width="170">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type f:RemoteItem}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock x:Name="G" Text="{Binding Glyph}" FontFamily="{StaticResource Icons}" Margin="0,0,6,0"
+                                                           Foreground="{StaticResource FgDim}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsDirectory}" Value="True">
+                                                    <Setter TargetName="G" Property="Foreground" Value="#E5C07B"/>
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Tamaño" Width="62">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding SizeText}" Foreground="{StaticResource FgDim}" HorizontalAlignment="Right"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Modificado" Width="104">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding ModifiedText}" Foreground="{StaticResource FgDim}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Permisos" Width="78">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Permissions}" Foreground="{StaticResource FgDim}" FontFamily="Cascadia Mono, Consolas" FontSize="11"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Propietario" Width="96">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding OwnerText}" Foreground="{StaticResource FgDim}" TextTrimming="CharacterEllipsis"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+
+                    <StackPanel x:Name="Overlay" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16" Visibility="Collapsed">
+                        <TextBlock x:Name="OverlayText" Foreground="{StaticResource FgDim}" TextWrapping="Wrap" TextAlignment="Center"/>
+                        <Button x:Name="RetryButton" Content="Reintentar" HorizontalAlignment="Center" Margin="0,10,0,0" Click="Retry_Click" Visibility="Collapsed"/>
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>

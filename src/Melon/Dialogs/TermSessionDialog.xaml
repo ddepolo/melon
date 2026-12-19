@@ -1,0 +1,111 @@
+<Window x:Class="Melon.Dialogs.TermSessionDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner" Title="Sesión">
+    <StackPanel Margin="18" Width="440">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Label Content="Nombre" VerticalAlignment="Center"/>
+            <TextBox x:Name="NameBox" Grid.Column="1" AutomationProperties.Name="Nombre"/>
+        </Grid>
+
+        <!-- ============ terminal local ============ -->
+        <StackPanel x:Name="LocalPanel" Margin="0,8,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="110"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Label Content="Programa" VerticalAlignment="Center"/>
+                <ComboBox x:Name="ShellCombo" Grid.Column="1" SelectionChanged="ShellCombo_SelectionChanged" AutomationProperties.Name="Programa"/>
+                <Label x:Name="CommandLabel" Grid.Row="1" Content="Comando" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                <TextBox x:Name="CommandBox" Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" FontFamily="Cascadia Mono, Consolas"
+                         AutomationProperties.Name="Comando"/>
+                <Label Grid.Row="2" Content="Carpeta inicial" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                <Grid Grid.Row="2" Grid.Column="1" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="DirBox" AutomationProperties.Name="Carpeta inicial"/>
+                    <Button Grid.Column="1" Content="…" Padding="10,3" Margin="6,0,0,0" Click="BrowseDir_Click"/>
+                </Grid>
+            </Grid>
+            <TextBlock x:Name="LocalHint" Foreground="{StaticResource FgDim}" FontSize="12" TextWrapping="Wrap" Margin="110,6,0,0"/>
+        </StackPanel>
+
+        <!-- ============ Telnet ============ -->
+        <Grid x:Name="TelnetPanel" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="70"/>
+            </Grid.ColumnDefinitions>
+            <Label Content="Equipo" VerticalAlignment="Center"/>
+            <TextBox x:Name="HostBox" Grid.Column="1" AutomationProperties.Name="Equipo"/>
+            <Label Grid.Column="2" Content="Puerto" Padding="10,0" VerticalAlignment="Center"/>
+            <TextBox x:Name="PortBox" Grid.Column="3" Text="23" AutomationProperties.Name="Puerto"/>
+        </Grid>
+
+        <!-- ============ puerto serie ============ -->
+        <Grid x:Name="SerialPanel" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Label Content="Puerto" VerticalAlignment="Center"/>
+            <ComboBox x:Name="ComCombo" Grid.Column="1" IsEditable="True" AutomationProperties.Name="Puerto serie"/>
+            <Label Grid.Row="1" Content="Velocidad" VerticalAlignment="Center" Margin="0,8,0,0"/>
+            <ComboBox x:Name="BaudCombo" Grid.Row="1" Grid.Column="1" IsEditable="True" Margin="0,8,0,0" AutomationProperties.Name="Velocidad (baudios)"/>
+            <Label Grid.Row="2" Content="Formato" VerticalAlignment="Center" Margin="0,8,0,0"/>
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,8,0,0">
+                <ComboBox x:Name="DataBitsCombo" Width="60" AutomationProperties.Name="Bits de datos"/>
+                <ComboBox x:Name="ParityCombo" Width="110" Margin="6,0,0,0" AutomationProperties.Name="Paridad"/>
+                <ComboBox x:Name="StopBitsCombo" Width="70" Margin="6,0,0,0" AutomationProperties.Name="Bits de parada"/>
+            </StackPanel>
+            <Label Grid.Row="3" Content="Control de flujo" VerticalAlignment="Center" Margin="0,8,0,0"/>
+            <ComboBox x:Name="FlowCombo" Grid.Row="3" Grid.Column="1" Margin="0,8,0,0" AutomationProperties.Name="Control de flujo"/>
+        </Grid>
+
+        <!-- ============ Telnet y serie ============ -->
+        <StackPanel x:Name="LinePanel" Margin="110,10,0,0">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Enter manda" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="EnterCombo" Width="120" AutomationProperties.Name="Enter manda"/>
+            </StackPanel>
+            <CheckBox x:Name="LocalEchoBox" Content="Eco local (si el equipo no muestra lo que escribís)" Margin="0,8,0,0"/>
+            <TextBlock x:Name="TelnetWarn" Foreground="#E5C07B" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Text="Telnet no cifra nada (ni la contraseña): usalo sólo en redes de confianza o con equipos que no tienen SSH."/>
+        </StackPanel>
+
+        <Grid Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Label Content="Notas" VerticalAlignment="Top"/>
+            <TextBox x:Name="NotesBox" Grid.Column="1" Height="54" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                     AutomationProperties.Name="Notas"/>
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Guardar" IsDefault="True" Style="{StaticResource PrimaryButton}" Click="Save_Click" Margin="0,0,8,0"/>
+            <Button Content="Cancelar" IsCancel="True"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

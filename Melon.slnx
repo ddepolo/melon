@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Melon/Melon.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Melon.SyncTests/Melon.SyncTests.csproj" />
+    <Project Path="tests/Melon.TunnelTests/Melon.TunnelTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Melon.Publish/Melon.Publish.csproj" />
+  </Folder>
+</Solution>

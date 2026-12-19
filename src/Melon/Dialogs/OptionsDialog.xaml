@@ -1,0 +1,284 @@
+<Window x:Class="Melon.Dialogs.OptionsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner" Title="Opciones"
+        SizeToContent="Manual" ResizeMode="CanResizeWithGrip" Width="760" Height="560" MinWidth="620" MinHeight="420">
+    <Window.Resources>
+        <Style x:Key="NavItem" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource FgDim}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="10,8" Margin="0,1">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Panel2}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentDark}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Section" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style x:Key="Group" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource FgDim}"/>
+            <Setter Property="Margin" Value="0,16,0,6"/>
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource FgDim}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="24,2,0,0"/>
+        </Style>
+        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="Margin" Value="0,6,0,0"/>
+        </Style>
+        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="MinWidth" Value="200"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="16,10">
+            <Grid>
+                <TextBlock Foreground="{StaticResource FgDim}" VerticalAlignment="Center"
+                           Text="Los cambios se aplican al momento. Son de esta PC: no se sincronizan."/>
+                <Button Content="Cerrar" IsCancel="True" IsDefault="True" HorizontalAlignment="Right" Style="{StaticResource PrimaryButton}"/>
+            </Grid>
+        </Border>
+
+        <ListBox x:Name="Nav" DockPanel.Dock="Left" Width="170" Background="{StaticResource Panel2}" BorderThickness="0"
+                 Padding="8" ItemContainerStyle="{StaticResource NavItem}" SelectionChanged="Nav_SelectionChanged"
+                 AutomationProperties.Name="Secciones">
+            <ListBoxItem Content="General" Tag="General" IsSelected="True"/>
+            <ListBoxItem Content="Terminal" Tag="Terminal"/>
+            <ListBoxItem Content="Archivos" Tag="Files"/>
+            <ListBoxItem Content="Conexión" Tag="Connection"/>
+            <ListBoxItem Content="Actualizaciones" Tag="Updates"/>
+            <ListBoxItem Content="Datos" Tag="Data"/>
+        </ListBox>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,16,22,16">
+            <Grid>
+                <!-- ===================== General ===================== -->
+                <StackPanel x:Name="General">
+                    <TextBlock Text="General" Style="{StaticResource Section}"/>
+                    <CheckBox x:Name="StartWithWindows" Content="Iniciar Melon con Windows" Checked="StartWithWindows_Changed" Unchecked="StartWithWindows_Changed"/>
+                    <TextBlock x:Name="StartWithWindowsHint" Style="{StaticResource Hint}"/>
+                    <CheckBox x:Name="StartMinimized" Content="Al iniciar con Windows, arrancar oculto (en la bandeja o minimizado)" Margin="24,6,0,0"/>
+
+                    <TextBlock Text="BANDEJA (JUNTO AL RELOJ)" Style="{StaticResource Group}"/>
+                    <CheckBox x:Name="CloseToTray" Content="Al cerrar la ventana, Melon sigue abierto en la bandeja"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="Las conexiones siguen abiertas. Para salir de verdad: clic derecho en el ícono → Salir de Melon."/>
+                    <CheckBox x:Name="MinimizeToTray" Content="Al minimizar, ocultar en la bandeja (en vez de la barra de tareas)"/>
+
+                    <TextBlock Text="AL CERRAR" Style="{StaticResource Group}"/>
+                    <CheckBox x:Name="ConfirmClose" Content="Preguntar antes de cerrar si hay conexiones abiertas"/>
+
+                    <TextBlock Text="BLOQUEO" Style="{StaticResource Group}"/>
+                    <CheckBox x:Name="LockEnabled" Content="Bloquear Melon: pedir Windows Hello o una clave maestra para usarlo"
+                              Checked="LockEnabled_Changed" Unchecked="LockEnabled_Changed"/>
+                    <StackPanel x:Name="LockOptions" Margin="24,8,0,0">
+                        <CheckBox x:Name="LockHello" Content="Con Windows Hello (PIN, huella o cara)" Checked="LockHello_Changed" Unchecked="LockHello_Changed"/>
+                        <TextBlock x:Name="LockHelloHint" Style="{StaticResource Hint}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock x:Name="LockPassStatus" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <Button x:Name="LockPassSet" Content="Definir…" Click="LockPassSet_Click" Margin="0,0,6,0"/>
+                            <Button x:Name="LockPassClear" Content="Quitar" Click="LockPassClear_Click"/>
+                        </StackPanel>
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Bloquear sin usar la PC" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="LockIdleBox" Grid.Column="1" MinWidth="120" DisplayMemberPath="Value" SelectedValuePath="Key"
+                                      AutomationProperties.Name="Bloquear sin usar la PC"/>
+                        </Grid>
+                        <CheckBox x:Name="LockOnHide" Content="Bloquear al ocultarse en la bandeja (cerrar con la X o minimizar)" Margin="0,8,0,0"/>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                   Text="También se bloquea al abrir Melon, al bloquear Windows y con Ctrl+L. Las conexiones siguen abiertas mientras está bloqueado. Es un bloqueo de pantalla: las contraseñas guardadas siguen protegidas por tu usuario de Windows, como siempre. La clave maestra queda sólo en esta PC (no se sincroniza); si la olvidás, se desbloquea con Windows Hello o con la contraseña de tu cuenta de Melon."/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- ===================== Terminal ===================== -->
+                <StackPanel x:Name="Terminal" Visibility="Collapsed">
+                    <TextBlock Text="Terminal" Style="{StaticResource Section}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <Label Content="Fuente" Grid.Row="0"/>
+                        <ComboBox x:Name="FontBox" Grid.Row="0" Grid.Column="1" IsEditable="True" Margin="0,3" AutomationProperties.Name="Fuente"/>
+                        <Label Content="Tamaño" Grid.Row="1"/>
+                        <ComboBox x:Name="SizeBox" Grid.Row="1" Grid.Column="1" MinWidth="90" Margin="0,3" AutomationProperties.Name="Tamaño"/>
+                        <Label Content="Colores" Grid.Row="2"/>
+                        <ComboBox x:Name="ThemeBox" Grid.Row="2" Grid.Column="1" Margin="0,3" DisplayMemberPath="Value" SelectedValuePath="Key" AutomationProperties.Name="Colores"/>
+                        <Label Content="Cursor" Grid.Row="3"/>
+                        <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,3">
+                            <ComboBox x:Name="CursorBox" MinWidth="130" DisplayMemberPath="Value" SelectedValuePath="Key" AutomationProperties.Name="Cursor"/>
+                            <CheckBox x:Name="CursorBlink" Content="Parpadea" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Label Content="Historial (líneas)" Grid.Row="4"/>
+                        <ComboBox x:Name="ScrollbackBox" Grid.Row="4" Grid.Column="1" MinWidth="120" Margin="0,3" AutomationProperties.Name="Historial de líneas"/>
+                    </Grid>
+
+                    <Border x:Name="Preview" CornerRadius="4" Padding="12,10" Margin="0,14,0,0" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                        <StackPanel x:Name="PreviewLines"/>
+                    </Border>
+
+                    <TextBlock Text="MOUSE" Style="{StaticResource Group}"/>
+                    <CheckBox x:Name="CopyOnSelect" Content="Copiar al seleccionar texto"/>
+                    <CheckBox x:Name="RightClickPaste" Content="Pegar con clic derecho"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0"
+                               Text="Ctrl+rueda o Ctrl+/− cambian el tamaño sólo en esa pestaña; Ctrl+0 vuelve al tamaño de acá."/>
+
+                    <TextBlock Text="RESALTAR PALABRAS" Style="{StaticResource Group}"/>
+                    <CheckBox x:Name="HlEnabled" Content="Resaltar palabras en la terminal (errores, advertencias, direcciones IP…)"/>
+                    <Border Margin="0,8,0,0" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="4">
+                        <StackPanel x:Name="HlList" AutomationProperties.Name="Reglas de resaltado"/>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="Agregar…" Click="HlAdd_Click" Margin="0,0,6,0"/>
+                        <Button Content="Restaurar las de fábrica" Click="HlDefaults_Click"/>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0"
+                               Text="Sólo cambia cómo se ve: lo que copiás y lo que se guarda en los registros queda igual. Si una palabra entra en dos reglas, gana la de más arriba. Se puede apagar en una sola pestaña desde su menú (clic derecho)."/>
+
+                    <TextBlock Text="GUARDAR LA SALIDA (REGISTROS)" Style="{StaticResource Group}"/>
+                    <CheckBox x:Name="LogAll" Content="Guardar la salida de todas las terminales SSH en archivos de texto"/>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="LogFolderBox" IsReadOnly="True" AutomationProperties.Name="Carpeta de registros"/>
+                        <Button Grid.Column="1" Content="Elegir…" Margin="6,0,0,0" Click="ChooseLogFolder_Click"/>
+                        <Button Grid.Column="2" Content="Abrir" Margin="6,0,0,0" Click="OpenLogFolder_Click" ToolTip="Abrir la carpeta en el Explorador"/>
+                    </Grid>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0"
+                               Text="Un archivo por pestaña, con fecha y nombre de la sesión. Se guarda como texto plano (sin colores). Lo de programas de pantalla completa (vim, htop) no se guarda. También se puede activar en una sola pestaña desde su menú (clic derecho)."/>
+                </StackPanel>
+
+                <!-- ===================== Archivos ===================== -->
+                <StackPanel x:Name="Files" Visibility="Collapsed">
+                    <TextBlock Text="Archivos (SFTP)" Style="{StaticResource Section}"/>
+                    <TextBlock Text="EDITOR PARA ARCHIVOS DEL SERVIDOR" Style="{StaticResource Group}" Margin="0,0,0,6"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="EditorBox" IsReadOnly="True" AutomationProperties.Name="Editor"/>
+                        <Button Grid.Column="1" Content="Elegir…" Margin="6,0,0,0" Click="ChooseEditor_Click"/>
+                        <Button Grid.Column="2" Content="Automático" Margin="6,0,0,0" Click="AutoEditor_Click" ToolTip="VS Code, Notepad++ o el Bloc de notas, el primero que esté instalado"/>
+                    </Grid>
+
+                    <TextBlock Text="CARPETA DE DESCARGAS" Style="{StaticResource Group}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="DownloadBox" IsReadOnly="True" AutomationProperties.Name="Carpeta de descargas"/>
+                        <Button Grid.Column="1" Content="Elegir…" Margin="6,0,0,0" Click="ChooseDownloads_Click"/>
+                        <Button Grid.Column="2" Content="Descargas" Margin="6,0,0,0" Click="DefaultDownloads_Click" ToolTip="La carpeta Descargas de Windows"/>
+                    </Grid>
+
+                    <TextBlock Text="PANEL DE ARCHIVOS" Style="{StaticResource Group}"/>
+                    <CheckBox x:Name="FilesPanelOpen" Content="Abrir el panel de archivos en las pestañas nuevas"/>
+                    <CheckBox x:Name="ShowHidden" Content="Mostrar archivos ocultos (.archivo)"/>
+                    <CheckBox x:Name="FollowTerminal" Content="Seguir la carpeta de la terminal (al hacer cd)"/>
+                </StackPanel>
+
+                <!-- ===================== Conexión ===================== -->
+                <StackPanel x:Name="Connection" Visibility="Collapsed">
+                    <TextBlock Text="Conexión" Style="{StaticResource Section}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/><RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <Label Content="Mantener viva la conexión (keepalive)"/>
+                        <ComboBox x:Name="KeepAliveBox" Grid.Column="1" MinWidth="150" Margin="0,3" DisplayMemberPath="Value" SelectedValuePath="Key" AutomationProperties.Name="Keepalive"/>
+                        <Label Content="Tiempo máximo para conectar" Grid.Row="1"/>
+                        <ComboBox x:Name="TimeoutBox" Grid.Row="1" Grid.Column="1" MinWidth="150" Margin="0,3" DisplayMemberPath="Value" SelectedValuePath="Key" AutomationProperties.Name="Tiempo para conectar"/>
+                    </Grid>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0"
+                               Text="El keepalive evita que un router o firewall corte las conexiones que quedan quietas. Se aplica a las conexiones nuevas."/>
+                </StackPanel>
+
+                <!-- ===================== Actualizaciones ===================== -->
+                <StackPanel x:Name="Updates" Visibility="Collapsed">
+                    <TextBlock Text="Actualizaciones" Style="{StaticResource Section}"/>
+                    <TextBlock x:Name="VersionText"/>
+                    <CheckBox x:Name="AutoUpdates" Content="Buscar actualizaciones automáticamente (al abrir y cada 6 horas)" Margin="0,12,0,0"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="Sólo avisa: la actualización se instala cuando tocás &quot;Actualizar&quot;."/>
+                    <Button Content="Buscar ahora…" HorizontalAlignment="Left" Margin="0,14,0,0" Click="CheckUpdates_Click"/>
+                </StackPanel>
+
+                <!-- ===================== Datos ===================== -->
+                <StackPanel x:Name="Data" Visibility="Collapsed">
+                    <TextBlock Text="Datos" Style="{StaticResource Section}"/>
+                    <TextBlock Text="CARPETA DE DATOS" Style="{StaticResource Group}" Margin="0,0,0,6"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="DataDirBox" IsReadOnly="True" AutomationProperties.Name="Carpeta de datos"/>
+                        <Button Grid.Column="1" Content="Abrir" Margin="6,0,0,0" Click="OpenDataDir_Click"/>
+                    </Grid>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" Text="Sesiones, claves de host conocidas, historial y preferencias."/>
+
+                    <TextBlock Text="CLAVES DE HOST CONOCIDAS" Style="{StaticResource Group}"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,6"
+                               Text="Si reinstalaste un servidor, su clave cambia y Melon avisa. Quitala de acá para aceptar la nueva en la próxima conexión."/>
+                    <ListView x:Name="HostsList" Height="160" Background="{StaticResource Bg}" BorderBrush="{StaticResource Line}"
+                              Foreground="{StaticResource Fg}" ItemContainerStyle="{StaticResource FileRow}" SelectionMode="Extended"
+                              AutomationProperties.Name="Claves de host">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Host" Width="190" DisplayMemberBinding="{Binding Host}"/>
+                                <GridViewColumn Header="Tipo" Width="110" DisplayMemberBinding="{Binding Type}"/>
+                                <GridViewColumn Header="Huella" Width="150" DisplayMemberBinding="{Binding Fingerprint}"/>
+                                <GridViewColumn Header="Aceptada" Width="80" DisplayMemberBinding="{Binding Added}"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                    <Button Content="Quitar la seleccionada" HorizontalAlignment="Left" Margin="0,6,0,0" Click="RemoveHost_Click"/>
+
+                    <TextBlock Text="HISTORIAL DE CONEXIONES" Style="{StaticResource Group}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="HistoryText" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <Button Content="Borrar historial" Click="ClearHistory_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

@@ -1,0 +1,139 @@
+<Window x:Class="Melon.Dialogs.SessionDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Melon.Dialogs"
+        Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner" Title="Sesión SSH">
+    <Grid Margin="18" Width="440">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- 0 nombre -->
+            <RowDefinition Height="Auto"/> <!-- 1 host/puerto -->
+            <RowDefinition Height="Auto"/> <!-- 2 usuario -->
+            <RowDefinition Height="Auto"/> <!-- 3 auth -->
+            <RowDefinition Height="Auto"/> <!-- 4 password / key -->
+            <RowDefinition Height="Auto"/> <!-- 5 salto -->
+            <RowDefinition Height="Auto"/> <!-- 6 túneles -->
+            <RowDefinition Height="Auto"/> <!-- 7 notas -->
+            <RowDefinition Height="Auto"/> <!-- 8 botones -->
+        </Grid.RowDefinitions>
+
+        <Label Content="Nombre" Grid.Row="0"/>
+        <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8"/>
+
+        <Label Content="Host" Grid.Row="1"/>
+        <Grid Grid.Row="1" Grid.Column="1" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="70"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="HostBox" TextChanged="HostBox_TextChanged"/>
+            <Label Content="Puerto" Grid.Column="1" Padding="10,0"/>
+            <TextBox x:Name="PortBox" Grid.Column="2" Text="22"/>
+        </Grid>
+
+        <Label Content="Usuario" Grid.Row="2"/>
+        <Grid Grid.Row="2" Grid.Column="1" Margin="0,0,0,8">
+            <TextBox x:Name="UserBox"/>
+            <TextBlock x:Name="UserHint" IsHitTestVisible="False" Margin="8,0,0,0" VerticalAlignment="Center"
+                       Foreground="{StaticResource FgDim}" Text="Opcional: si lo dejás vacío se pide al conectar"/>
+        </Grid>
+
+        <Label Content="Autenticación" Grid.Row="3"/>
+        <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,2,0,10">
+            <RadioButton x:Name="AuthPassword" Content="Contraseña" IsChecked="True" Checked="Auth_Changed" Margin="0,0,18,0"/>
+            <RadioButton x:Name="AuthKey" Content="Clave privada" Checked="Auth_Changed"/>
+        </StackPanel>
+
+        <!-- Contraseña -->
+        <StackPanel x:Name="PasswordPanel" Grid.Row="4" Grid.ColumnSpan="2">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{Binding ActualWidth, ElementName=LabelSizer}"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Label Content="Contraseña"/>
+                <PasswordBox x:Name="PasswordBox" Grid.Column="1"/>
+            </Grid>
+            <CheckBox x:Name="SavePassword" Content="Guardar contraseña (cifrada)"
+                      Margin="{Binding ActualWidth, ElementName=LabelSizer, Converter={x:Static local:LeftMargin.Instance}}"/>
+            <TextBlock x:Name="SavedHint" Foreground="{StaticResource FgDim}" FontSize="11" Visibility="Collapsed"
+                       Text="Hay una contraseña guardada. Dejá el campo vacío para conservarla."
+                       Margin="{Binding ActualWidth, ElementName=LabelSizer, Converter={x:Static local:LeftMargin.Instance}}"/>
+        </StackPanel>
+
+        <!-- Clave privada -->
+        <StackPanel x:Name="KeyPanel" Grid.Row="4" Grid.ColumnSpan="2" Visibility="Collapsed">
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{Binding ActualWidth, ElementName=LabelSizer}"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Label Content="Archivo"/>
+                <TextBox x:Name="KeyFileBox" Grid.Column="1"/>
+                <Button Content="…" Grid.Column="2" Margin="6,0,0,0" Padding="10,3" Click="BrowseKey_Click"/>
+            </Grid>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{Binding ActualWidth, ElementName=LabelSizer}"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Label Content="Passphrase"/>
+                <PasswordBox x:Name="PassphraseBox" Grid.Column="1"/>
+            </Grid>
+            <CheckBox x:Name="SavePassphrase" Content="Guardar passphrase (cifrada)"
+                      Margin="{Binding ActualWidth, ElementName=LabelSizer, Converter={x:Static local:LeftMargin.Instance}}"/>
+        </StackPanel>
+
+        <Label x:Name="LabelSizer" Content="Autenticación" Grid.Row="3" Visibility="Hidden" HorizontalAlignment="Left"/>
+
+        <Label Content="Saltar por" Grid.Row="5" Margin="0,14,0,0" VerticalAlignment="Top"/>
+        <StackPanel Grid.Row="5" Grid.Column="1" Margin="0,12,0,0">
+            <ComboBox x:Name="JumpCombo" AutomationProperties.Name="Saltar por" DisplayMemberPath="Label"/>
+            <TextBlock Foreground="{StaticResource FgDim}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"
+                       Text="Para llegar a un servidor interno pasando por otro (bastión), como ProxyJump."/>
+        </StackPanel>
+
+        <Label Content="Túneles" Grid.Row="6" VerticalAlignment="Top" Margin="0,14,0,0"/>
+        <StackPanel Grid.Row="6" Grid.Column="1" Margin="0,12,0,0">
+            <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Background="{StaticResource Bg}">
+                <Grid>
+                    <ListBox x:Name="TunnelList" Height="78" Background="Transparent" BorderThickness="0"
+                             Foreground="{StaticResource Fg}" AutomationProperties.Name="Túneles de la sesión"
+                             MouseDoubleClick="EditTunnel_Click" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding KindText}" Foreground="{StaticResource Accent}" Width="54"/>
+                                    <TextBlock Text="{Binding DisplayName}"/>
+                                    <TextBlock Text="{Binding StartText, StringFormat={}  ·  {0}}" Foreground="{StaticResource FgDim}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock x:Name="NoTunnels" Text="Sin túneles" Foreground="{StaticResource FgDim}" Margin="8,6"
+                               IsHitTestVisible="False"/>
+                </Grid>
+            </Border>
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                <Button Content="Agregar…" Click="AddTunnel_Click" Margin="0,0,6,0"/>
+                <Button Content="Editar…" Click="EditTunnel_Click" Margin="0,0,6,0"/>
+                <Button Content="Quitar" Click="RemoveTunnel_Click"/>
+            </StackPanel>
+        </StackPanel>
+
+        <Label Content="Notas" Grid.Row="7" VerticalAlignment="Top" Margin="0,14,0,0"/>
+        <TextBox x:Name="NotesBox" Grid.Row="7" Grid.Column="1" Margin="0,12,0,0" Height="60"
+                 AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                 VerticalScrollBarVisibility="Auto"/>
+
+        <StackPanel Grid.Row="8" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Guardar" IsDefault="True" Style="{StaticResource PrimaryButton}" Click="Ok_Click" Margin="0,0,8,0"/>
+            <Button Content="Cancelar" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

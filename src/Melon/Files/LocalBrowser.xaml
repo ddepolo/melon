@@ -1,0 +1,69 @@
+<UserControl x:Class="Melon.Files.LocalBrowser"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:f="clr-namespace:Melon.Files"
+             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" FontSize="12">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="4,4,4,2">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <Button Style="{StaticResource ToolButton}" Content="&#xE74A;" ToolTip="Subir un nivel (Retroceso)" AutomationProperties.Name="Subir nivel local" Click="Up_Click"/>
+                    <Button Style="{StaticResource ToolButton}" Content="&#xE80F;" ToolTip="Carpeta de usuario" AutomationProperties.Name="Inicio local" Click="Home_Click"/>
+                    <Button Style="{StaticResource ToolButton}" Content="&#xE7F4;" ToolTip="Este equipo (unidades)" AutomationProperties.Name="Este equipo" Click="Drives_Click"/>
+                    <Button Style="{StaticResource ToolButton}" Content="&#xE72C;" ToolTip="Actualizar (F5)" AutomationProperties.Name="Actualizar local" Click="Refresh_Click"/>
+                    <Button Style="{StaticResource ToolButton}" Content="&#xE8F4;" ToolTip="Nueva carpeta" AutomationProperties.Name="Nueva carpeta local" Click="NewFolder_Click"/>
+                    <Button Style="{StaticResource ToolButton}" Content="&#xE8DA;" ToolTip="Abrir en el Explorador de Windows" AutomationProperties.Name="Abrir en el Explorador" Click="Explorer_Click"/>
+                </StackPanel>
+                <TextBlock Text="ESTA PC" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource FgDim}"
+                           VerticalAlignment="Center" Margin="4,0,0,0" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+            <TextBox x:Name="PathBox" Margin="0,4,0,0" FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                     KeyDown="PathBox_KeyDown" AutomationProperties.Name="Ruta local"/>
+        </StackPanel>
+
+        <ListView x:Name="List" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Fg}"
+                  ItemContainerStyle="{StaticResource FileRow}" SelectionMode="Extended" AllowDrop="True"
+                  VirtualizingPanel.IsVirtualizing="True"
+                  MouseDoubleClick="List_MouseDoubleClick" KeyDown="List_KeyDown"
+                  ContextMenuOpening="List_ContextMenuOpening"
+                  DragOver="List_DragOver" Drop="List_Drop" AutomationProperties.Name="Archivos locales">
+            <ListView.ContextMenu>
+                <ContextMenu/>
+            </ListView.ContextMenu>
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Nombre" Width="170">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type f:LocalItem}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="G" Text="{Binding Glyph}" FontFamily="{StaticResource Icons}" Margin="0,0,6,0"
+                                               Foreground="{StaticResource FgDim}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsDirectory}" Value="True">
+                                        <Setter TargetName="G" Property="Foreground" Value="#E5C07B"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Tamaño" Width="70">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding SizeText}" Foreground="{StaticResource FgDim}" HorizontalAlignment="Right"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Modificado" Width="104">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding ModifiedText}" Foreground="{StaticResource FgDim}"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</UserControl>

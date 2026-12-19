@@ -1,0 +1,24 @@
+<Window x:Class="Melon.TerminalWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding Title, StringFormat={}{0} — Melon}"
+        Width="1000" Height="640" MinWidth="400" MinHeight="250"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Fg}"
+        FontFamily="Segoe UI" FontSize="12">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}"
+                BorderThickness="0,0,0,1" Padding="10,2,4,2">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <ToggleButton x:Name="FilesToggle" Style="{StaticResource FilesToggleStyle}" Checked="FilesToggle_Changed" Unchecked="FilesToggle_Changed"/>
+                    <Button x:Name="FullScreenButton" Style="{StaticResource IconButton}" Content="&#xE740;" ToolTip="Pantalla completa" Click="FullScreen_Click"/>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE72C;" ToolTip="Reconectar" Click="Reconnect_Click"/>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE8A0;" ToolTip="Volver a las pestañas de la ventana principal" Click="AttachBack_Click"/>
+                </StackPanel>
+                <Ellipse Width="8" Height="8" Fill="{Binding StateBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding StateText}" Foreground="{StaticResource FgDim}" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+        <Grid x:Name="Host"/>
+    </DockPanel>
+</Window>

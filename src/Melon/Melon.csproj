@@ -1,0 +1,46 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- Sólo para el ícono de la bandeja (NotifyIcon); sus usings globales se quitan para no chocar con WPF -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Melon</AssemblyName>
+    <RootNamespace>Melon</RootNamespace>
+    <Version>1.13.0</Version>
+    <Product>Melon</Product>
+    <Authors>Diego Depolo</Authors>
+    <Company>Diego Depolo</Company>
+    <Copyright>Copyright (c) 2026 Diego Depolo - licencia MIT</Copyright>
+    <ApplicationIcon>Melon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+    <PackageReference Include="SSH.NET" Version="2026.0.1" />
+    <PackageReference Include="System.IO.Ports" Version="11.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Página de la terminal (xterm.js) que se carga dentro de WebView2 -->
+    <None Update="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Ícono: del .exe (ApplicationIcon) y para mostrarlo en la interfaz -->
+    <Resource Include="Melon.ico" />
+    <!-- Licencia junto al programa (la abre "Ver la licencia" en la ventana de versión) -->
+    <None Include="..\..\LICENSE.txt" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

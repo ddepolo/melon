@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Melon VNC</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #1e1e1e; overflow: hidden; }
+    #screen { position: absolute; inset: 0; }
+    #screen.real { overflow: auto; }
+  </style>
+</head>
+<body>
+  <div id="screen"></div>
+  <script>
+    // noVNC informa el motivo de un corte sólo por console.error: se guarda para mostrarlo en la pestaña.
+    // (Tiene que estar antes de cargar noVNC, que se queda con la función al iniciar.)
+    window.melonLastError = null;
+    const melonConsoleError = console.error;
+    console.error = function (...args) { window.melonLastError = args.map(String).join(' '); melonConsoleError.apply(console, args); };
+  </script>
+  <script type="module" src="vnc.js"></script>
+</body>
+</html>

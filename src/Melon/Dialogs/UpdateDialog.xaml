@@ -1,0 +1,63 @@
+<Window x:Class="Melon.Dialogs.UpdateDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner" Title="Versión de Melon">
+    <StackPanel Margin="20" Width="440">
+        <StackPanel Orientation="Horizontal">
+            <Image Source="/Melon.ico" Width="40" Height="40" Margin="0,0,12,0"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="VersionLine" FontSize="18"/>
+                <TextBlock x:Name="StateLine" Foreground="{StaticResource FgDim}" TextWrapping="Wrap"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Copia sin instalar -->
+        <Border x:Name="InstallPanel" Background="{StaticResource Panel2}" CornerRadius="4" Padding="12" Margin="0,16,0,0" Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock TextWrapping="Wrap"
+                           Text="Instalá Melon en esta PC para tener acceso directo en el menú Inicio y actualizaciones con un clic. No hace falta ser administrador; tus sesiones no se tocan."/>
+                <CheckBox x:Name="DesktopShortcut" Content="Crear también un acceso directo en el escritorio" IsChecked="True" Margin="0,10,0,0"/>
+                <Button Content="Instalar en esta PC" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Install_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Actualizaciones -->
+        <Border x:Name="UpdatePanel" Background="{StaticResource Panel2}" CornerRadius="4" Padding="12" Margin="0,16,0,0" Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock x:Name="UpdateTitle" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock x:Name="UpdateNotes" Foreground="{StaticResource FgDim}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                <ProgressBar x:Name="Progress" Height="6" Margin="0,10,0,0" Minimum="0" Maximum="1" Visibility="Collapsed"
+                             Foreground="{StaticResource Accent}" Background="{StaticResource Panel}" BorderThickness="0"/>
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button x:Name="UpdateButton" Content="Actualizar ahora" Style="{StaticResource PrimaryButton}" Click="Update_Click"
+                            Margin="0,0,8,0" Visibility="Collapsed"/>
+                    <Button x:Name="CheckButton" Content="Buscar actualizaciones" Click="Check_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <TextBlock x:Name="Message" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed"/>
+
+        <!-- Autor y licencia -->
+        <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="0,18,0,0" Padding="0,12,0,0">
+            <StackPanel>
+                <TextBlock TextWrapping="Wrap">
+                    <Run Text="Desarrollado por"/>
+                    <Run Text="Diego Depolo" FontWeight="SemiBold"/>
+                </TextBlock>
+                <TextBlock Margin="0,4,0,0">
+                    <Hyperlink NavigateUri="https://github.com/ddepolo/melon" RequestNavigate="Link_RequestNavigate"
+                               Foreground="{StaticResource Accent}">github.com/ddepolo/melon</Hyperlink>
+                </TextBlock>
+                <TextBlock Foreground="{StaticResource FgDim}" TextWrapping="Wrap" Margin="0,8,0,0">
+                    <Run Text="Software libre bajo licencia MIT: se puede usar, copiar, modificar y compartir, manteniendo el aviso de autor."/>
+                    <Hyperlink Click="License_Click" Foreground="{StaticResource Accent}">Ver la licencia</Hyperlink>
+                </TextBlock>
+                <TextBlock Foreground="{StaticResource FgDim}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Text="Usa SSH.NET y xterm.js (licencia MIT), y Microsoft WebView2 y el control de Escritorio remoto de Windows."/>
+            </StackPanel>
+        </Border>
+
+        <Button Content="Cerrar" IsCancel="True" HorizontalAlignment="Right" Margin="0,16,0,0"/>
+    </StackPanel>
+</Window>
